@@ -1,3 +1,4 @@
+corrosion_import_crate(MANIFEST_PATH ${CMAKE_SOURCE_DIR}/Externals/SlippiRustExtensions/Cargo.toml CRATES slippi_rust_extensions)
 add_library(core
   AchievementManager.cpp
   AchievementManager.h
@@ -679,6 +680,22 @@ elseif(_M_ARM_64)
   )
 endif()
 
+target_sources(core PRIVATE
+  Slippi/SlippiGameFileLoader.cpp
+  Slippi/SlippiMatchmaking.cpp
+  Slippi/SlippiNetplay.cpp
+  Slippi/SlippiPad.cpp
+  Slippi/SlippiPlayback.cpp
+  Slippi/SlippiReplayComm.cpp
+  Slippi/SlippiSavestate.cpp
+  Slippi/SlippiSpectate.cpp
+  Slippi/SlippiTimer.cpp
+  Slippi/SlippiUser.cpp
+  Slippi/SlippiDirectCodes.cpp
+  HW/EXI_DeviceSlippi.cpp
+)
+
+
 target_link_libraries(core
 PUBLIC
   audiocommon
@@ -702,6 +719,8 @@ PRIVATE
   ZLIB::ZLIB
 )
 
+target_include_directories(core PRIVATE ${CMAKE_SOURCE_DIR}/Externals/SlippiRustExtensions/ffi/includes)
+target_link_libraries(core PRIVATE slippi_rust_extensions)
 if(LIBUDEV_FOUND)
   target_include_directories(core PRIVATE ${LIBUDEV_INCLUDE_DIR})
   target_link_libraries(core PRIVATE ${LIBUDEV_LIBRARY})

@@ -17,8 +17,20 @@ SwapChain::SwapChain(const WindowSystemInfo& wsi, IDXGIFactory* dxgi_factory,
 
 SwapChain::~SwapChain() = default;
 
-std::unique_ptr<SwapChain> SwapChain::Create(const WindowSystemInfo& wsi)
+bool SwapChain::CreateSwapChain(bool stereo, bool>
 {
+  if (m_wsi.type == WindowSystemType::WindowsUWP)
+  {
+
+    // UWP swap-chain implementation goes here
+    return false;
+  }
+
+  return D3DCommon::SwapChain::CreateSwapChain(st>
+
+}
+
+std::unique_ptr<SwapChain> SwapChain::Create(cons>{
   std::unique_ptr<SwapChain> swap_chain =
       std::make_unique<SwapChain>(wsi, D3D::dxgi_factory.Get(), D3D::device.Get());
   if (!swap_chain->CreateSwapChain(WantsStereo(), WantsHDR()))

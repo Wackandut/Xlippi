@@ -827,6 +827,7 @@ endif()
 ########################################
 # Process Dolphin source now that all setup is complete
 #
+add_subdirectory(Externals/corrosion)
 add_subdirectory(Source)
 
 ########################################

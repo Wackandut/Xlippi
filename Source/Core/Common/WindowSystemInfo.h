@@ -7,6 +7,7 @@ enum class WindowSystemType
 {
   Headless,
   Windows,
+  WindowsUWP,
   MacOS,
   Android,
   X11,

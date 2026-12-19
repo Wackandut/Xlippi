@@ -52,7 +52,7 @@ public:
 
 protected:
   u32 GetSwapChainFlags() const;
-  bool CreateSwapChain(bool stereo = false, bool hdr = false);
+  virtual bool CreateSwapChain(bool stereo = false, bool hdr = false);
   void DestroySwapChain();
 
   virtual bool CreateSwapChainBuffers() = 0;

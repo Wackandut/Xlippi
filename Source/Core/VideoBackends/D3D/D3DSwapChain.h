@@ -28,11 +28,10 @@ public:
 
   DXTexture* GetTexture() const { return m_texture.get(); }
   DXFramebuffer* GetFramebuffer() const { return m_framebuffer.get(); }
-
 protected:
+  bool CreateSwapChain(bool stereo = false, bool hdr = false) override;
   bool CreateSwapChainBuffers() override;
   void DestroySwapChainBuffers() override;
-
 private:
   // The runtime takes care of renaming the buffers.
   std::unique_ptr<DXTexture> m_texture;

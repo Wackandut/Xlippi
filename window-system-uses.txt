@@ -1,0 +1,61 @@
+Source/Core/VideoCommon/PixelShaderManager.cpp:348:  switch (bpmem.ztex2.type)
+Source/Core/VideoCommon/Assets/TextureAsset.cpp:212:  switch (data.type)
+Source/Core/VideoCommon/Resources/ShaderResource.cpp:256:    switch (sampler.type)
+Source/Core/VideoCommon/Resources/ShaderResource.cpp:330:    switch (sampler.type)
+Source/Core/VideoCommon/VertexShaderManager.cpp:45:  switch (xfmem.projection.type)
+Source/Core/DolphinQt/Config/Mapping/IOWindow.cpp:151:    switch (token.type)
+Source/Core/DolphinQt/GameList/GameTracker.cpp:58:    switch (command.type)
+Source/Core/DolphinQt/MainWindow.cpp:166:    return WindowSystemType::Windows;
+Source/Core/DolphinQt/MainWindow.cpp:168:    return WindowSystemType::MacOS;
+Source/Core/DolphinQt/MainWindow.cpp:170:    return WindowSystemType::X11;
+Source/Core/DolphinQt/MainWindow.cpp:172:    return WindowSystemType::Wayland;
+Source/Core/DolphinQt/MainWindow.cpp:174:    return WindowSystemType::Haiku;
+Source/Core/DolphinQt/MainWindow.cpp:179:  return WindowSystemType::Headless;
+Source/Core/DolphinQt/MainWindow.cpp:194:  if (wsi.type == WindowSystemType::Wayland)
+Source/Core/DolphinQt/MainWindow.cpp:1369:    if (GetWindowSystemType() == WindowSystemType::X11)
+Source/Core/Common/TraversalClient.cpp:122:    switch (netEvent.type)
+Source/Core/Common/GL/GLContext.cpp:83:  if (wsi.type == WindowSystemType::MacOS || wsi.type == WindowSystemType::Headless)
+Source/Core/Common/GL/GLContext.cpp:87:  if (wsi.type == WindowSystemType::Windows)
+Source/Core/Common/GL/GLContext.cpp:91:  if (wsi.type == WindowSystemType::Android)
+Source/Core/Common/GL/GLContext.cpp:95:  if (wsi.type == WindowSystemType::Haiku)
+Source/Core/Common/GL/GLContext.cpp:100:  if (wsi.type == WindowSystemType::X11)
+Source/Core/Common/GL/GLContext.cpp:103:  if (wsi.type == WindowSystemType::Headless || wsi.type == WindowSystemType::FBDev)
+Source/Core/Common/GL/GLInterface/EGL.cpp:37:  return m_wsi.type == WindowSystemType::Headless;
+Source/Core/Common/WindowSystemInfo.h:29:  WindowSystemType type = WindowSystemType::Headless;
+Source/Core/InputCommon/ControllerInterface/WGInput/WGInput.cpp:701:  switch (evt.type)
+Source/Core/InputCommon/ControllerInterface/Xlib/XInput2.cpp:96:  if (wsi.type != WindowSystemType::X11)
+Source/Core/InputCommon/ControlReference/ExpressionParser.cpp:863:    switch (tok.type)
+Source/Core/DolphinNoGUI/PlatformWin32.cpp:137:  wsi.type = WindowSystemType::Windows;
+Source/Core/DolphinNoGUI/PlatformFBDev.cpp:84:  wsi.type = WindowSystemType::FBDev;
+Source/Core/DolphinNoGUI/PlatformX11.cpp:166:  wsi.type = WindowSystemType::X11;
+Source/Core/DolphinNoGUI/PlatformX11.cpp:191:    switch (event.type)
+Source/Core/DolphinNoGUI/PlatformHeadless.cpp:40:  wsi.type = WindowSystemType::Headless;
+Source/Core/Core/PatchEngine.cpp:229:        switch (entry.type)
+Source/Core/Core/NetPlayClient.cpp:214:        switch (netEvent.type)
+Source/Core/Core/NetPlayClient.cpp:1568:    switch (netEvent.type)
+Source/Core/Core/NetPlayClient.cpp:1635:      switch (netEvent.type)
+Source/Core/Core/PowerPC/Expression.cpp:471:    switch (bind.type)
+Source/Core/Core/DSP/DSPAssembler.cpp:530:        switch (opc->params[i].type)
+Source/Core/Core/DSP/DSPAssembler.cpp:608:      switch (par[i].type & (P_REG | 7))
+Source/Core/Core/SysConf.cpp:159:    switch (item.type)
+Source/Core/Core/NetPlayServer.cpp:299:      switch (netEvent.type)
+Source/Core/Core/Slippi/SlippiNetplay.cpp:893:		switch (netEvent.type)
+Source/Core/Core/Slippi/SlippiNetplay.cpp:960:			switch (netEvent.type)
+Source/Core/Core/Slippi/SlippiNetplay.cpp:1216:			switch (netEvent.type)
+Source/Core/Core/Slippi/SlippiSpectate.cpp:330:			switch (event.type)
+Source/Core/Core/ActionReplay.cpp:988:    switch (addr.type)
+Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp:42:  if (wsi.type == WindowSystemType::Windows)
+Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp:65:  if (wsi.type == WindowSystemType::X11)
+Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp:88:  if (wsi.type == WindowSystemType::Android)
+Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp:110:  if (wsi.type == WindowSystemType::MacOS)
+Source/Core/VideoBackends/Vulkan/VulkanContext.cpp:348:  if (wstype != WindowSystemType::Headless && !AddExtension(VK_KHR_SURFACE_EXTENSION_NAME, true))
+Source/Core/VideoBackends/Vulkan/VulkanContext.cpp:354:  if (wstype == WindowSystemType::Windows &&
+Source/Core/VideoBackends/Vulkan/VulkanContext.cpp:361:  if (wstype == WindowSystemType::X11 && !AddExtension(VK_KHR_XLIB_SURFACE_EXTENSION_NAME, true))
+Source/Core/VideoBackends/Vulkan/VulkanContext.cpp:367:  if (wstype == WindowSystemType::Android &&
+Source/Core/VideoBackends/Vulkan/VulkanContext.cpp:374:  if (wstype == WindowSystemType::MacOS && !AddExtension(VK_EXT_METAL_SURFACE_EXTENSION_NAME, true))
+Source/Core/VideoBackends/Vulkan/VulkanContext.cpp:381:  if (wstype != WindowSystemType::Headless)
+Source/Core/VideoBackends/Vulkan/VKMain.cpp:35:    VkInstance temp_instance = VulkanContext::CreateVulkanInstance(WindowSystemType::Headless,
+Source/Core/VideoBackends/Vulkan/VKMain.cpp:109:  bool enable_surface = wsi.type != WindowSystemType::Headless;
+Source/Core/VideoBackends/Vulkan/VKMain.cpp:260:  if (wsi.type != WindowSystemType::MacOS)
+Source/Core/VideoBackends/Software/Tev.cpp:554:    switch (bpmem.ztex2.type)
+Source/Core/VideoBackends/Software/SWVertexLoader.cpp:131:      switch (format.type)

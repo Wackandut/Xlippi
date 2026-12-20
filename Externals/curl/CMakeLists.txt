@@ -52,6 +52,9 @@ add_subdirectory(curl)
 
 if((UNIX OR WINDOWS_STORE) AND NOT MBEDTLS_FOUND)
   # HACK: Manually link with the mbedtls libraries.
+  target_link_libraries(libcurl_object PRIVATE
+    MbedTLS::mbedtls
+    MbedTLS::mbedx509)
   target_link_libraries(libcurl_static PRIVATE
     MbedTLS::mbedtls
     MbedTLS::mbedx509)

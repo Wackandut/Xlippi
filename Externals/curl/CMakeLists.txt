@@ -21,7 +21,7 @@ set(BROTLI_FOUND FALSE) # TODO: Same as above
 set(USE_LIBIDN2 OFF)
 set(USE_NGHTTP2 OFF)
 
-if(UNIX)
+if(UNIX OR WINDOWS_STORE)
   # We use mbedtls on Unix(-like) systems and Android.
   set(CURL_USE_OPENSSL OFF)
 
@@ -40,7 +40,7 @@ if(UNIX)
   endif()
 endif()
 
-if(WIN32)
+if(WIN32 AND NOT WINDOWS_STORE)
   set(CURL_USE_SCHANNEL ON)
 endif()
 
@@ -50,7 +50,7 @@ endif()
 
 add_subdirectory(curl)
 
-if(UNIX AND NOT MBEDTLS_FOUND)
+if((UNIX OR WINDOWS_STORE) AND NOT MBEDTLS_FOUND)
   # HACK: Manually link with the mbedtls libraries.
   target_link_libraries(libcurl_static PRIVATE
     MbedTLS::mbedtls

@@ -4,9 +4,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  configure:
+  build:
     runs-on: windows-2022
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,3 +18,6 @@ jobs:
           -G "Visual Studio 17 2022"
           -A x64
           "-DCMAKE_TOOLCHAIN_FILE=CMake/DolphinUWPToolchain.cmake"
+
+      - name: Build UWP
+        run: cmake --build build/uwp-x64 --config Release --parallel 2

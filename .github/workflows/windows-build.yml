@@ -1,4 +1,4 @@
-name: Slippi UWP Build
+name: Xlippi
 
 on:
   workflow_dispatch:
@@ -21,3 +21,22 @@ jobs:
 
       - name: Build UWP
         run: cmake --build build/uwp-x64 --config Release --parallel 2
+
+      - name: Inspect UWP executable
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem build/uwp-x64 -Filter Dolphin.exe -Recurse |
+            Select-Object -First 1
+          if (-not $exe) {
+            throw "Dolphin.exe was not found"
+          }
+          Write-Host "Executable: $($exe.FullName)"
+          Get-ChildItem $exe.Directory.FullName |
+            Format-Table Name, Length
+          $dumpbin = Get-Command dumpbin.exe -ErrorAction SilentlyContinue
+          if ($dumpbin) {
+            & $dumpbin.Source /headers $exe.FullName |
+              Select-String "machine|AppContainer|DLL characteristics"
+          } else {
+            Write-Host "dumpbin unavailable"
+          }

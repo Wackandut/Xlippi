@@ -92,7 +92,7 @@
 	shallow = true
 [submodule "Externals/SFML/SFML"]
 	path = Externals/SFML/SFML
-	url = https://github.com/SFML/SFML.git
+	url = https://github.com/Wackandut/SFML.git
 	shallow = true
 [submodule "Externals/zstd/zstd"]
 	path = Externals/zstd/zstd

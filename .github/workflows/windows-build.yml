@@ -11,7 +11,22 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: Check vcpkg
+        shell: pwsh
+        run: |
+          Write-Host "VCPKG_ROOT: $env:VCPKG_ROOT"
+          Write-Host "VCPKG_INSTALLATION_ROOT: $env:VCPKG_INSTALLATION_ROOT"
 
+          $root = $env:VCPKG_ROOT
+          if (-not $root) {
+            $root = $env:VCPKG_INSTALLATION_ROOT
+          }
+
+          if ($root -and (Test-Path "$root/scripts/buildsystems/vcpkg.cmake")) {
+            Write-Host "vcpkg toolchain found: $root"
+          } else {
+            Write-Host "vcpkg toolchain NOT found"
+          }
       - name: Configure UWP
         run: >
           cmake -S . -B build/uwp-x64

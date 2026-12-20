@@ -1,3 +1,4 @@
+
 name: Xlippi
 
 on:
@@ -6,11 +7,13 @@ on:
 jobs:
   build:
     runs-on: windows-2025-vs2026
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
       - name: Check vcpkg
         shell: pwsh
         run: |
@@ -22,33 +25,54 @@ jobs:
             $root = $env:VCPKG_INSTALLATION_ROOT
           }
 
-          if ($root -and (Test-Path "$root/scripts/buildsystems/vcpkg.cmake")) {
-            Write-Host "vcpkg toolchain found: $root"
-          } else {
-            Write-Host "vcpkg toolchain NOT found"
+          if (-not $root -or -not (Test-Path "$root/scripts/buildsystems/vcpkg.cmake")) {
+            throw "vcpkg toolchain not found"
           }
+
+          "VCPKG_ROOT=$root" >> $env:GITHUB_ENV
+          Write-Host "vcpkg toolchain found: $root"
+
       - name: Configure UWP
-        run: >
-          cmake -S . -B build/uwp-x64
-          -G "Visual Studio 18 2026"
-          -A x64
-          "-DCMAKE_TOOLCHAIN_FILE=CMake/DolphinUWPToolchain.cmake"
+        shell: pwsh
+        run: |
+          cmake -S . -B build/uwp-x64 `
+            -G "Visual Studio 18 2026" `
+            -A x64 `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            "-DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=$env:GITHUB_WORKSPACE/CMake/DolphinUWPToolchain.cmake" `
+            "-DVCPKG_MANIFEST_DIR=$env:GITHUB_WORKSPACE/Source/Core/DolphinUWP" `
+            "-DVCPKG_TARGET_TRIPLET=x64-uwp-static-md"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "UWP CMake configuration failed"
+          }
 
       - name: Build UWP
-        run: cmake --build build/uwp-x64 --config Release --parallel 2
+        shell: pwsh
+        run: |
+          cmake --build build/uwp-x64 --config Release --parallel 2
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "UWP build failed"
+          }
 
       - name: Inspect UWP executable
         shell: pwsh
         run: |
           $exe = Get-ChildItem build/uwp-x64 -Filter Dolphin.exe -Recurse |
             Select-Object -First 1
+
           if (-not $exe) {
             throw "Dolphin.exe was not found"
           }
+
           Write-Host "Executable: $($exe.FullName)"
+
           Get-ChildItem $exe.Directory.FullName |
             Format-Table Name, Length
+
           $dumpbin = Get-Command dumpbin.exe -ErrorAction SilentlyContinue
+
           if ($dumpbin) {
             & $dumpbin.Source /headers $exe.FullName |
               Select-String "machine|AppContainer|DLL characteristics"

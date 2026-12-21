@@ -313,8 +313,10 @@ if(ENABLE_EGL AND EGL_FOUND)
 endif()
 
 if(WIN32)
+  if(NOT WINDOWS_STORE)
+    target_sources(common PRIVATE CompatPatches.cpp)
+  endif()
   target_sources(common PRIVATE
-    CompatPatches.cpp
     GL/GLInterface/WGL.cpp
     GL/GLInterface/WGL.h
     WindowsDevice.cpp

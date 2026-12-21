@@ -103,8 +103,13 @@ bool DirectIOFile::Open(const std::string& path, AccessMode access_mode, OpenMod
   else if (open_mode == OpenMode::Existing)
     creation_disposition = OPEN_EXISTING;
 
+  #if defined(DOLPHIN_UWP)
+  m_handle = CreateFile2(UTF8ToTStr(path).c_str(), desired_access, share_mode,
+                         creation_disposition, nullptr);
+#else
   m_handle = CreateFile(UTF8ToTStr(path).c_str(), desired_access, share_mode, nullptr,
                         creation_disposition, FILE_ATTRIBUTE_NORMAL, nullptr);
+#endif
   if (!IsOpen())
     WARN_LOG_FMT(COMMON, "CreateFile: {}", Common::GetLastErrorString());
 

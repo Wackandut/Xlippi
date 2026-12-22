@@ -786,9 +786,13 @@ if(WIN32)
   target_sources(core PRIVATE
     HW/EXI/BBA/TAP_Win32.cpp
     HW/EXI/BBA/TAP_Win32.h
-    HW/WiimoteReal/IOWin.cpp
-    HW/WiimoteReal/IOWin.h
   )
+  if(NOT WINDOWS_STORE)
+    target_sources(core PRIVATE
+      HW/WiimoteReal/IOWin.cpp
+      HW/WiimoteReal/IOWin.h
+    )
+  endif()
   target_link_libraries(core PUBLIC
     videod3d
     videod3d12

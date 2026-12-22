@@ -236,12 +236,17 @@ if(ANDROID)
     MemArenaAndroid.cpp
   )
 elseif(WIN32)
+  if(WINDOWS_STORE)
+    target_link_libraries(common PRIVATE onecore.lib WindowsApp.lib)
+  endif()
   target_sources(common PRIVATE
-    LdrWatcher.cpp
     LdrWatcher.h
     Logging/ConsoleListenerWin.cpp
     MemArenaWin.cpp
   )
+  if(NOT WINDOWS_STORE)
+    target_sources(common PRIVATE LdrWatcher.cpp)
+  endif()
 elseif(APPLE)
   target_sources(common PRIVATE
     CommonFuncsObjC.mm
@@ -316,13 +321,19 @@ if(WIN32)
   if(NOT WINDOWS_STORE)
     target_sources(common PRIVATE CompatPatches.cpp)
   endif()
-  target_sources(common PRIVATE
-    GL/GLInterface/WGL.cpp
-    GL/GLInterface/WGL.h
-    WindowsDevice.cpp
-    WindowsDevice.h
-    WindowsRegistry.cpp
-  )
+  if(NOT WINDOWS_STORE)
+    target_sources(common PRIVATE
+      GL/GLInterface/WGL.cpp
+      GL/GLInterface/WGL.h
+    )
+  endif()
+  if(NOT WINDOWS_STORE)
+    target_sources(common PRIVATE
+      WindowsDevice.cpp
+      WindowsDevice.h
+    )
+  endif()
+  target_sources(common PRIVATE WindowsRegistry.cpp)
 elseif(APPLE)
   target_sources(common PRIVATE
     GL/GLInterface/AGL.h

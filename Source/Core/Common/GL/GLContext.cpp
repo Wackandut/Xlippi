@@ -8,7 +8,7 @@
 #if defined(__APPLE__)
 #include "Common/GL/GLInterface/AGL.h"
 #endif
-#if defined(_WIN32)
+#if defined(_WIN32) && !defined(DOLPHIN_UWP)
 #include "Common/GL/GLInterface/WGL.h"
 #endif
 #if defined(__HAIKU__)
@@ -83,7 +83,7 @@ std::unique_ptr<GLContext> GLContext::Create(const WindowSystemInfo& wsi, bool s
   if (wsi.type == WindowSystemType::MacOS || wsi.type == WindowSystemType::Headless)
     context = std::make_unique<GLContextAGL>();
 #endif
-#if defined(_WIN32)
+#if defined(_WIN32) && !defined(DOLPHIN_UWP)
   if (wsi.type == WindowSystemType::Windows)
     context = std::make_unique<GLContextWGL>();
 #endif

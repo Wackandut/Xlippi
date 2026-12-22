@@ -118,11 +118,24 @@ static DWORD GetLowDWORD(u64 value)
   return static_cast<DWORD>(value);
 }
 
+static HANDLE CreateMemoryFileMapping(HANDLE file, LPSECURITY_ATTRIBUTES attributes,
+                                      DWORD protection, DWORD high, DWORD low,
+                                      LPCWSTR name)
+{
+#if defined(DOLPHIN_UWP)
+  const ULONG64 size = (static_cast<ULONG64>(high) << 32) | low;
+  return CreateFileMappingFromApp(file, attributes, protection, size, name);
+#else
+  return ::CreateFileMapping(file, attributes, protection, high, low, name);
+#endif
+}
+
+
 void MemArena::GrabSHMSegment(size_t size, std::string_view base_name)
 {
   const std::string name = fmt::format("{}.{}", base_name, GetCurrentProcessId());
   m_memory_handle =
-      CreateFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, GetHighDWORD(size),
+      CreateMemoryFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, GetHighDWORD(size),
                         GetLowDWORD(size), UTF8ToTStr(name).c_str());
 }
 
@@ -137,8 +150,12 @@ void MemArena::ReleaseSHMSegment()
 void* MemArena::CreateView(s64 offset, size_t size)
 {
   const u64 off = static_cast<u64>(offset);
-  return MapViewOfFileEx(m_memory_handle, FILE_MAP_ALL_ACCESS, GetHighDWORD(off), GetLowDWORD(off),
-                         size, nullptr);
+#if defined(DOLPHIN_UWP)
+  return MapViewOfFileFromApp(m_memory_handle, FILE_MAP_ALL_ACCESS, off, size);
+#else
+  return MapViewOfFileEx(m_memory_handle, FILE_MAP_ALL_ACCESS, GetHighDWORD(off),
+                         GetLowDWORD(off), size, nullptr);
+#endif
 }
 
 void MemArena::ReleaseView(void* view, size_t size)
@@ -352,11 +369,15 @@ void* MemArena::MapInMemoryRegion(s64 offset, size_t size, void* base, bool writ
   }
   else
   {
-    result =
-        MapViewOfFileEx(m_memory_handle, FILE_MAP_ALL_ACCESS, 0, (DWORD)((u64)offset), size, base);
-
+#if defined(DOLPHIN_UWP)
+    PanicAlertFmt("Required UWP placeholder mapping API is unavailable.");
+    return nullptr;
+#else
+    result = MapViewOfFileEx(m_memory_handle, FILE_MAP_ALL_ACCESS, 0,
+                             (DWORD)((u64)offset), size, base);
     if (!result)
       return nullptr;
+#endif
   }
 
   if (!writeable)
@@ -372,8 +393,13 @@ void* MemArena::MapInMemoryRegion(s64 offset, size_t size, void* base, bool writ
 bool MemArena::ChangeMappingProtection(void* view, size_t size, bool writeable)
 {
   DWORD old_protect;
+#ifdef DOLPHIN_UWP
+  const int retval =
+      VirtualProtectFromApp(view, size, writeable ? PAGE_READWRITE : PAGE_READONLY, &old_protect);
+#else
   const int retval =
       VirtualProtect(view, size, writeable ? PAGE_READWRITE : PAGE_READONLY, &old_protect);
+#endif
   if (retval == 0)
     PanicAlertFmt("VirtualProtect failed: {}", GetLastErrorString());
   return retval != 0;
@@ -537,7 +563,7 @@ void* LazyMemoryRegion::Create(size_t size)
 
   // allocate a single block of real memory in the page file
   HANDLE zero_block =
-      CreateFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READONLY,
+      CreateMemoryFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READONLY,
                         GetHighDWORD(WINDOWS_BLOCK_SIZE), GetLowDWORD(WINDOWS_BLOCK_SIZE), nullptr);
   if (zero_block == nullptr)
   {
@@ -651,7 +677,7 @@ void LazyMemoryRegion::MakeMemoryBlockWritable(size_t block_index)
 
   // allocate a fresh block to map
   HANDLE block =
-      CreateFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE,
+      CreateMemoryFileMapping(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE,
                         GetHighDWORD(WINDOWS_BLOCK_SIZE), GetLowDWORD(WINDOWS_BLOCK_SIZE), nullptr);
   if (block == nullptr)
   {

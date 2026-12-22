@@ -54,6 +54,7 @@
     </Application>
   </Applications>
   <Capabilities>
+    <Capability Name="codeGeneration" />
     <Capability Name="internetClient" />
     <Capability Name="internetClientServer" />
     <Capability Name="privateNetworkClientServer" />

@@ -12,10 +12,12 @@
 #include "Common/CommonTypes.h"
 #include "Common/IOFile.h"
 
+#if !defined(DOLPHIN_UWP)
 #ifdef _WIN32
 #include <process.h>
 #else
 #include <unistd.h>
+#endif
 #endif
 
 #if defined USE_VTUNE
@@ -23,7 +25,9 @@
 #pragma comment(lib, "jitprofiling.lib")
 #endif
 
+#if !defined(DOLPHIN_UWP)
 static File::IOFile s_perf_map_file;
+#endif
 
 namespace Common::JitRegister
 {
@@ -31,10 +35,12 @@ static bool s_is_enabled = false;
 
 void Init(const std::string& perf_dir)
 {
+  (void)perf_dir;
 #ifdef USE_VTUNE
   s_is_enabled = true;
 #endif
 
+#if !defined(DOLPHIN_UWP)
   if (!perf_dir.empty() || getenv("PERF_BUILDID_DIR"))
   {
     const std::string dir = perf_dir.empty() ? "/tmp" : perf_dir;
@@ -47,6 +53,7 @@ void Init(const std::string& perf_dir)
       s_is_enabled = true;
     }
   }
+#endif
 }
 
 void Shutdown()
@@ -55,8 +62,10 @@ void Shutdown()
   iJIT_NotifyEvent(iJVM_EVENT_TYPE_SHUTDOWN, nullptr);
 #endif
 
+#if !defined(DOLPHIN_UWP)
   if (s_perf_map_file.IsOpen())
     s_perf_map_file.Close();
+#endif
 
   s_is_enabled = false;
 }
@@ -68,6 +77,9 @@ bool IsEnabled()
 
 void Register(const void* base_address, u32 code_size, const std::string& symbol_name)
 {
+  (void)base_address;
+  (void)code_size;
+  (void)symbol_name;
 #ifdef USE_VTUNE
   iJIT_Method_Load jmethod = {0};
   jmethod.method_id = iJIT_GetNewMethodID();
@@ -77,11 +89,13 @@ void Register(const void* base_address, u32 code_size, const std::string& symbol
   iJIT_NotifyEvent(iJVM_EVENT_TYPE_METHOD_LOAD_FINISHED, (void*)&jmethod);
 #endif
 
+#if !defined(DOLPHIN_UWP)
   // Linux perf /tmp/perf-$pid.map:
   if (!s_perf_map_file)
     return;
 
   const auto entry = fmt::format("{} {:x} {}\n", fmt::ptr(base_address), code_size, symbol_name);
   s_perf_map_file.WriteBytes(entry.data(), entry.size());
+#endif
 }
 }  // namespace Common::JitRegister

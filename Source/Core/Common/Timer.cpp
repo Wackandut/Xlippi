@@ -10,7 +10,9 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <ctime>
+#if !defined(DOLPHIN_UWP)
 #include <timeapi.h>
+#endif
 #endif
 
 #include "Common/CommonTypes.h"
@@ -92,7 +94,7 @@ static constexpr int TIMER_RESOLUTION_MS = 1;
 
 void Timer::IncreaseResolution()
 {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(DOLPHIN_UWP)
   // Disable execution speed and timer resolution throttling process-wide.
   // This mainly will keep Dolphin marked as high performance if it's in the background. The OS
   // should make it high performance if it's in the foreground anyway (or for some specific
@@ -115,7 +117,7 @@ void Timer::IncreaseResolution()
 
 void Timer::RestoreResolution()
 {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(DOLPHIN_UWP)
   timeEndPeriod(TIMER_RESOLUTION_MS);
 #endif
 }

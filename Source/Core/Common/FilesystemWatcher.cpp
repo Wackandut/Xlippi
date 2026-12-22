@@ -3,7 +3,9 @@
 
 #include "Common/FilesystemWatcher.h"
 
+#if !defined(DOLPHIN_UWP)
 #include <wtr/watcher.hpp>
+#endif
 
 #include "Common/Logging/Log.h"
 #include "Common/StringUtil.h"
@@ -13,6 +15,17 @@ namespace Common
 FilesystemWatcher::FilesystemWatcher() = default;
 FilesystemWatcher::~FilesystemWatcher() = default;
 
+#if defined(DOLPHIN_UWP)
+void FilesystemWatcher::Watch(const std::string& path)
+{
+  (void)path;
+}
+
+void FilesystemWatcher::Unwatch(const std::string& path)
+{
+  (void)path;
+}
+#else
 void FilesystemWatcher::Watch(const std::string& path)
 {
   const auto [iter, inserted] = m_watched_paths.try_emplace(path, nullptr);
@@ -64,4 +77,5 @@ void FilesystemWatcher::Unwatch(const std::string& path)
 {
   m_watched_paths.erase(path);
 }
+#endif
 }  // namespace Common

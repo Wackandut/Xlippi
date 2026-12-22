@@ -36,7 +36,11 @@ namespace Common
 void* AllocateExecutableMemory(size_t size)
 {
 #if defined(_WIN32)
+#ifdef DOLPHIN_UWP
+  void* ptr = VirtualAllocFromApp(nullptr, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#else
   void* ptr = VirtualAlloc(nullptr, size, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+#endif
 #else
   int map_flags = MAP_ANON | MAP_PRIVATE;
 #if defined(__APPLE__)
@@ -190,7 +194,11 @@ bool ReadProtectMemory(void* ptr, size_t size)
 {
 #ifdef _WIN32
   DWORD oldValue;
+#ifdef DOLPHIN_UWP
+  if (!VirtualProtectFromApp(ptr, size, PAGE_NOACCESS, &oldValue))
+#else
   if (!VirtualProtect(ptr, size, PAGE_NOACCESS, &oldValue))
+#endif
   {
     PanicAlertFmt("ReadProtectMemory failed!\nVirtualProtect: {}", GetLastErrorString());
     return false;
@@ -209,7 +217,11 @@ bool WriteProtectMemory(void* ptr, size_t size, bool allowExecute)
 {
 #ifdef _WIN32
   DWORD oldValue;
+#ifdef DOLPHIN_UWP
+  if (!VirtualProtectFromApp(ptr, size, allowExecute ? PAGE_EXECUTE_READ : PAGE_READONLY, &oldValue))
+#else
   if (!VirtualProtect(ptr, size, allowExecute ? PAGE_EXECUTE_READ : PAGE_READONLY, &oldValue))
+#endif
   {
     PanicAlertFmt("WriteProtectMemory failed!\nVirtualProtect: {}", GetLastErrorString());
     return false;
@@ -231,7 +243,12 @@ bool UnWriteProtectMemory(void* ptr, size_t size, bool allowExecute)
 {
 #ifdef _WIN32
   DWORD oldValue;
+#ifdef DOLPHIN_UWP
+  (void)allowExecute;
+  if (!VirtualProtectFromApp(ptr, size, PAGE_READWRITE, &oldValue))
+#else
   if (!VirtualProtect(ptr, size, allowExecute ? PAGE_EXECUTE_READWRITE : PAGE_READWRITE, &oldValue))
+#endif
   {
     PanicAlertFmt("UnWriteProtectMemory failed!\nVirtualProtect: {}", GetLastErrorString());
     return false;

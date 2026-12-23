@@ -87,7 +87,7 @@ PRIVATE
   spng::spng
 )
 
-if(WIN32)
+if(WIN32 AND NOT WINDOWS_STORE)
   target_sources(inputcommon PRIVATE
     ControllerInterface/DInput/DInput.cpp
     ControllerInterface/DInput/DInput.h
@@ -101,12 +101,17 @@ if(WIN32)
     ControllerInterface/DInput/XInputFilter.h
     ControllerInterface/Win32/Win32.cpp
     ControllerInterface/Win32/Win32.h
+    ControllerInterface/ForceFeedback/ForceFeedbackDevice.cpp
+    ControllerInterface/ForceFeedback/ForceFeedbackDevice.h
+  )
+endif()
+
+if(WIN32)
+  target_sources(inputcommon PRIVATE
     ControllerInterface/WGInput/WGInput.cpp
     ControllerInterface/WGInput/WGInput.h
     ControllerInterface/XInput/XInput.cpp
     ControllerInterface/XInput/XInput.h
-    ControllerInterface/ForceFeedback/ForceFeedbackDevice.cpp
-    ControllerInterface/ForceFeedback/ForceFeedbackDevice.h
   )
 elseif(APPLE)
   target_sources(inputcommon PRIVATE

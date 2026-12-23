@@ -3,7 +3,7 @@
 
 #include "InputCommon/GCAdapter.h"
 
-#if !defined(ANDROID) && !defined(WINDOWS_STORE)
+#if !defined(ANDROID) && !defined(DOLPHIN_UWP)
 #define GCADAPTER_USE_LIBUSB_IMPLEMENTATION 1
 #define GCADAPTER_USE_ANDROID_IMPLEMENTATION 0
 #elif defined(ANDROID)
